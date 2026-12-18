@@ -315,7 +315,7 @@ func (v Value) resultContext(fallback *engine.ExecutionContext) *engine.Executio
 // Get returns the value of the property named name on v.
 // It panics when name exceeds the maximum string length.
 //
-// The error is a [*ValueError] when v is not an object, a function or a string,
+// The error is a [*ValueError] when v is not an object, a function, a string or a symbol,
 // and a [*ScriptError] when the operation throws a JavaScript exception.
 // If ctx is already done or interrupts the operation or its jobs, the VM becomes unusable and the
 // error is [context.Cause](ctx).

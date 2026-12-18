@@ -133,7 +133,7 @@ func (v Value) runOp(ctx context.Context, method string, kind valueReceiverKind,
 			target = target.checkOperand(val)
 		}
 	}
-	if host == nil || v.value.IsSymbol() || (kind == valueReceiverFunction && v.Type() != TypeFunction) {
+	if host == nil || (kind == valueReceiverFunction && v.Type() != TypeFunction) {
 		return Value{}, &ValueError{
 			Method: method,
 			Type:   v.Type(),

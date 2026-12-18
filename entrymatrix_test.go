@@ -783,77 +783,10 @@ func TestEntryMatrixUnsupportedReceiverType(t *testing.T) {
 	}
 	cases := []unsupportedCase{
 		{
-			name:     "Value.Get/Symbol",
+			name:     "Value.Invoke/Symbol",
 			wantType: ekuma.TypeSymbol,
 			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				_, err := f.sym.Get(ctx, "x")
-				return err
-			},
-		},
-		{
-			name:     "Value.GetWithValueKey/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				_, err := f.sym.GetWithValueKey(ctx, f.vm.ValueOf("x"))
-				return err
-			},
-		},
-		{
-			name:     "Value.Set/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				return f.sym.Set(ctx, "x", 1)
-			},
-		},
-		{
-			name:     "Value.SetWithValueKey/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				return f.sym.SetWithValueKey(ctx, f.vm.ValueOf("x"), 1)
-			},
-		},
-		{
-			name:     "Value.Delete/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				return f.sym.Delete(ctx, "x")
-			},
-		},
-		{
-			name:     "Value.DeleteWithValueKey/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				return f.sym.DeleteWithValueKey(ctx, f.vm.ValueOf("x"))
-			},
-		},
-		{
-			name:     "Value.Index/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				_, err := f.sym.Index(ctx, 0)
-				return err
-			},
-		},
-		{
-			name:     "Value.SetIndex/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				return f.sym.SetIndex(ctx, 0, 1)
-			},
-		},
-		{
-			name:     "Value.Call/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				_, err := f.sym.Call(ctx, "m")
-				return err
-			},
-		},
-		{
-			name:     "Value.CallWithValueKey/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				_, err := f.sym.CallWithValueKey(ctx, f.vm.ValueOf("m"))
+				_, err := f.sym.Invoke(ctx)
 				return err
 			},
 		},
@@ -878,14 +811,6 @@ func TestEntryMatrixUnsupportedReceiverType(t *testing.T) {
 			wantType: ekuma.TypeObject,
 			call: func(ctx context.Context, f *entryMatrixFixture) error {
 				_, err := f.obj.New(ctx)
-				return err
-			},
-		},
-		{
-			name:     "Value.InstanceOf/Symbol",
-			wantType: ekuma.TypeSymbol,
-			call: func(ctx context.Context, f *entryMatrixFixture) error {
-				_, err := f.obj.InstanceOf(ctx, f.sym)
 				return err
 			},
 		},

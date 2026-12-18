@@ -32,7 +32,7 @@ func TestRunOpValueErrorUnderOuterCancel(t *testing.T) {
 		trigger := vm.FuncOf("trigger", func(context.Context, ekuma.Value, []ekuma.Value) (any, error) {
 			cancel(outerCause)
 			synctest.Wait()
-			_, symErr = sym.Get(context.Background(), "x")
+			_, symErr = sym.Invoke(context.Background())
 			_, objErr = obj.Invoke(context.Background())
 			return nil, nil
 		})
@@ -43,7 +43,7 @@ func TestRunOpValueErrorUnderOuterCancel(t *testing.T) {
 		}
 		var ve *ekuma.ValueError
 		if !errors.As(symErr, &ve) || ve.Type != ekuma.TypeSymbol {
-			t.Errorf("sym.Get err = %v, want *ValueError with TypeSymbol", symErr)
+			t.Errorf("sym.Invoke err = %v, want *ValueError with TypeSymbol", symErr)
 		}
 		ve = nil
 		if !errors.As(objErr, &ve) || ve.Type != ekuma.TypeObject {
@@ -163,4 +163,55 @@ func TestContainerValidationOrder(t *testing.T) {
 		t.Errorf("Set returned %v", err)
 	}
 	assertVMUsable(t, &other)
+}
+
+func TestSymbolPropertyOperations(t *testing.T) {
+	var vm ekuma.VM
+	ctx := t.Context()
+	sym, err := runScript(ctx, &vm, "sym.js", `Symbol("description")`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	desc, err := sym.Get(ctx, "description")
+	if err != nil {
+		t.Fatalf("sym.Get(description) err = %v", err)
+	}
+	if got := desc.String(); got != "description" {
+		t.Errorf("sym.Get(description) = %q, want %q", got, "description")
+	}
+
+	str, err := sym.Call(ctx, "toString")
+	if err != nil {
+		t.Fatalf("sym.Call(toString) err = %v", err)
+	}
+	if got := str.String(); got != "Symbol(description)" {
+		t.Errorf("sym.Call(toString) = %q, want %q", got, "Symbol(description)")
+	}
+
+	assertTypeError := func(name string, err error) {
+		t.Helper()
+		var se *ekuma.ScriptError
+		if !errors.As(err, &se) {
+			t.Errorf("%s err = %T(%v), want *ScriptError holding a TypeError", name, err, err)
+			return
+		}
+		nameVal, err := se.Value.Get(ctx, "name")
+		if err != nil {
+			t.Errorf("%s thrown value name err = %v", name, err)
+			return
+		}
+		if got := nameVal.String(); got != "TypeError" {
+			t.Errorf("%s thrown value name = %q, want %q", name, got, "TypeError")
+		}
+	}
+
+	assertTypeError("sym.Set", sym.Set(ctx, "x", 1))
+
+	obj, err := runScript(ctx, &vm, "obj.js", `({})`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = obj.InstanceOf(ctx, sym)
+	assertTypeError("obj.InstanceOf(sym)", err)
 }
